@@ -1,0 +1,37 @@
+.container {
+    height: 100vh;
+    display: grid;
+
+    grid-template-columns: 1fr 5fr;
+}
+
+.menu {
+    border: solid red 5px;
+}
+
+.game {
+    display: grid;
+
+    grid-template-rows: repeat(3, min(100px, 70%));
+    grid-template-columns: repeat(3, min(100px, 70%));
+
+    padding: 100px;
+    justify-content: center;
+    align-content: center;
+}
+
+button:hover{
+    background-color: green;
+
+}
+
+
+.x {
+    content: "❌";
+
+}
+
+.o {
+    content: "🅾️";
+
+}
