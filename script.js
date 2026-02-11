@@ -5,37 +5,57 @@ const game = (function() {
     let boardSetup = () => {
 
         board = [[,,],[,,],[,,]];
+
     };
 
-    let boardUpdate = (symbol, row, column) => {
+    let boardUpdate = (player, value) => {
+
+        let symbol = player.getSymbol();
 
         //Once DOM is added, assume no incorrect row/column pair:
+        switch (value) {
 
-        if (row >= 0 && row < 3 && column >=0 && column < 3) {
+            case "1":
+                board[0][0] = symbol;
+            break;
 
-            if (board[row][column] === undefined) {
+            case "2":
+                board[0][1] = symbol;
+            break;
 
-                board[row][column] = symbol;
-            }
-            else {
+            case "3":
+                board[0][2] = symbol;
+            break;
 
-                console.log("Box is already occupied");
-                // boardUpdate();
-            }
+            case "4":
+                board[1][0] = symbol;
+            break;
+
+            case "5":
+                board[1][1] = symbol;
+            break;
+
+            case "6":
+                board[1][2] = symbol;
+            break;
+
+            case "7":
+                board[2][0] = symbol;
+            break;
+
+            case "8":
+                board[2][1] = symbol;
+            break;
+
+            case "9":
+                board[2][2] = symbol;
+            break;
+
+            default:
+            break;
         }
-        else {
 
-            console.log("Wtf was that move? You playing 4D tic-tac-toe or something?");
-            // boardUpdate();
-        }
-
-        console.log(
-            `
-            |${board[0][0]}|${board[0][1]}|${board[0][2]}|
-            |${board[1][0]}|${board[1][1]}|${board[1][2]}|
-            |${board[2][0]}|${board[2][1]}|${board[2][2]}|
-            `
-        );
+        return boardCheck(player);
 
     };
 
@@ -50,7 +70,7 @@ const game = (function() {
 
                 if (board[i][0] != undefined) {
 
-                    console.log(`Winner: ${board[i][0]}`);
+                    // console.log(`Winner: ${board[i][0]}`);
                     winner = true;
                 }
             }
@@ -60,19 +80,19 @@ const game = (function() {
 
                 if (board[0][i] != undefined) {
 
-                    console.log(`Winner: ${board[0][i]}`);
+                    // console.log(`Winner: ${board[0][i]}`);
                     winner = true;
                 }
             }
         }
 
-        //diag win
+        //diagonal win
         if ((board[0][0] === board[1][1] && board[1][1] === board[2][2]) ||
             (board[0][2] === board[1][1] && board[1][1] === board[2][0])) {
 
                 if (board[1][1] != undefined) {
 
-                    console.log(`Winner: ${board[1][1]}`);
+                    // console.log(`Winner: ${board[1][1]}`);
                     winner = true;
                 }
         }
@@ -84,7 +104,6 @@ const game = (function() {
         // return if someone wins
         return winner;
 
-        
     };
 
     let displayBoard = () => {
@@ -97,20 +116,20 @@ const game = (function() {
 })();
 
 
-function createPlayer (name, symbol) {
+function createPlayer (name, symbol, state) {
 
     let score = 0;
+    let defaultState = state;
     let playerSymbol = symbol;
     let playerName = name;
+    let playerTurn = state;
 
-    let displayName = () => {
-
-        console.log(playerName);
+    let getName = () => {
+        return playerName;
     };
 
-    let playerMove = (row, column) => {
-
-        game.boardUpdate(playerSymbol, row, column);
+    let getSymbol = () => {
+        return playerSymbol;
     };
 
     let scoreUpdate = () => {
@@ -121,42 +140,142 @@ function createPlayer (name, symbol) {
         return score;
     };
 
-    return {displayName, playerMove, scoreUpdate, scoreDisplay};
+    let checkTurn = () => {
+        return playerTurn;
+    }
+
+    let changeTurn = () => {
+        playerTurn = !playerTurn;
+    }
+
+    let defaultTurn = () => {
+        playerTurn = defaultState;
+    }
+
+    return {getName, getSymbol, scoreUpdate, scoreDisplay, checkTurn, changeTurn, defaultTurn, defaultState};
 }
 
-function gameSequence() {
 
-    let winner = false;
-    let turnCounter = 0;
 
-    while (!winner && turnCounter < 10) {
+function gameStart() {
 
-        turnCounter++;
+    function gameSequence() {
 
-        if (turnCounter % 2 != 0) {
-            console.log(turnCounter);
-            //playerA moves
-            playerA.playerMove(window.prompt("Row",0),window.prompt("Column",0));
-            winner = game.boardCheck(playerA);
-            
+        if (playerX.checkTurn()) {
+
+            winner = game.boardUpdate(playerX, this.value);
+
+            this.classList.add("x");
+            this.textContent = "X";
+
+            if (winner) {
+                gameDisplay.textContent = `${playerX.getName()} wins!`;
+
+                playerOneScore.textContent = playerX.scoreDisplay();
+
+                gameSpace.forEach(item=>{
+                    item.removeEventListener("click", gameSequence);
+                });
+                
+                return;
+
+            }
+            else {
+                gameDisplay.textContent = `${playerO.getName()}'s turn`;
+                playerX.changeTurn();
+
+                playerO.changeTurn();
+            }
+
         }
-        else {
-            console.log(turnCounter);
-            //playerB moves
-            playerB.playerMove(window.prompt("Row",0),window.prompt("Column",0));
+        else if (playerO.checkTurn()) {
 
-        }
+            winner = game.boardUpdate(playerO, this.value);
 
+            this.classList.add("o");
+            this.textContent = "O";
+
+            if (winner) {
+                gameDisplay.textContent = `${playerO.getName()} wins!`;
+
+                playerTwoScore.textContent = playerO.scoreDisplay();
+
+                gameSpace.forEach(item=>{
+                    item.removeEventListener("click", gameSequence);
+                });
+
+                return;
+
+            }
+            else {
+                gameDisplay.textContent = `${playerX.getName()}'s turn`;
+                playerO.changeTurn();
+
+                playerX.changeTurn();
+            }
+
+    }
+
+    this.setAttribute("disabled","");
+    // game.displayBoard();
     
     }
 
-    console.log(winner);
+    game.boardSetup();
+    // console.log("X",playerX.defaultState);
+    // console.log("O",playerO.defaultState);
 
+    playerX.defaultTurn();
+    playerO.defaultTurn();
+
+
+    let winner = false;
     
+
+    let gameSpace = document.querySelectorAll("button.space");
+    let gameDisplay = document.querySelector("div.display");
+
+    let playerOneName = document.querySelector(".player1 .name");
+    let playerOneScore = document.querySelector(".player1 .score");
+    
+    let playerTwoName = document.querySelector(".player2 .name");
+    let playerTwoScore = document.querySelector(".player2 .score");
+
+    playerOneName.textContent = playerX.getName();
+    playerOneScore.textContent = playerX.scoreDisplay();
+
+    playerTwoName.textContent = playerO.getName();
+    playerTwoScore.textContent = playerO.scoreDisplay();
+
+
+    gameSpace.forEach(item=>{
+        // item.removeEventListener("click", gameSequence);
+        item.classList.remove("o","x");
+        item.removeAttribute("disabled");
+        item.textContent = "";
+    });
+
+
+    gameDisplay.textContent = `${playerX.getName()}'s turn`;
+
+    gameSpace.forEach(item=>{
+
+        item.addEventListener("click", gameSequence);
+
+    });
+
 }
 
-let playerA = createPlayer("John Wick","X");
-let playerB = createPlayer("Jack Reacher","O");
+let playerX = createPlayer("John Wick","X", true);
+// let playerX = createPlayer("X", "X", true);
+let playerO = createPlayer("Jack Reacher","O", false);
+// let playerO = createPlayer("O", "O", false);
 
-game.boardSetup();
-// gameSequence();
+gameStart();
+
+let gameStartBtn = document.querySelector("button#start");
+
+gameStartBtn.addEventListener("click", gameStart);
+
+
+
